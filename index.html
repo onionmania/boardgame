@@ -1331,6 +1331,12 @@ html[data-theme] #sheet:has(#sk) .fsx{top:auto}
 .onr .stepper span{min-width:14px;font-size:13px}
 @media(max-width:340px){.onr .top b{font-size:11px}}
 @media(min-width:1100px){.d-hero .hero{display:flex;flex-direction:column;justify-content:space-between;gap:18px}.d-hero .hero .big{margin:auto 0}}
+/* 길어서 스크롤이 필요한 도구(렉시오·스파이폴·아발론·늑대인간): 스톱워치처럼 화면 위쪽까지 가득 */
+html[data-theme] .sheet.big{height:calc(100dvh - env(safe-area-inset-top) - 14px);min-height:0;max-height:calc(100dvh - env(safe-area-inset-top) - 14px)}
+@media(min-width:900px){
+  .sheetwrap:has(.sheet.big){padding:24px}
+  html[data-theme] .sheet.big{height:88vh;min-height:0;max-height:88vh;border-radius:28px;border-bottom:1px solid var(--line)}
+}
 </style>
 </head>
 <body>
@@ -2256,7 +2262,7 @@ const sfFmt=v=>v>0?'+'+v:'0';
 function sfOk(){const c=SFI;return !!(c.spy&&c.out&&(c.out!=='caught'||(c.acc&&c.acc!==c.spy)))}
 function drawSF(){
   const el=$('#sf');if(!el)return;const keep=$('#sheet').scrollTop;
-  $('#sheet').classList.toggle('tall',!!S.sf);
+  $('#sheet').classList.toggle('tall',!!S.sf);$('#sheet').classList.toggle('big',!!S.sf);
   if(!S.sf){
     el.innerHTML=`<div class="tchd"><h2>스파이폴 점수판</h2><span class="sp"></span><button class="fsx" aria-label="닫기" onclick="closeSheet()">✕</button></div>
     <div class="sec" style="margin-top:4px">함께하는 사람 (3–8명)</div>${activeMembers().length?'':'<div class="empty">회원이 없어요. ⚙ 설정에서 회원을 먼저 추가해 주세요</div>'}
@@ -2325,7 +2331,7 @@ function avRole(k){if(!AVN[k]&&k!=='perc'&&avEvilSp()>=AVE[AVN.n]){toast(AVN.n+'
 function avQ(i){AVN.q[i]=(AVN.q[i]+1)%3;if(AVN.q[i])AVN.rej=0;avKeep();drawAVN()}
 function avRej(d){AVN.rej=Math.max(0,Math.min(5,AVN.rej+d));avKeep();drawAVN()}
 function avNew(){AVN.q=[0,0,0,0,0];AVN.rej=0;avKeep();drawAVN()}
-function openAVN(){openSheet('<div id="avn"></div>',avStop);$('#sheet').classList.add('tall');drawAVN()}
+function openAVN(){openSheet('<div id="avn"></div>',avStop);$('#sheet').classList.add('tall','big');drawAVN()}
 function drawAVN(){const el=$('#avn');if(!el)return;NAR.draw=drawAVN;const keep=$('#sheet').scrollTop,a=AVN;
   while(avEvilSp()>AVE[a.n]){if(a.ober)a.ober=false;else if(a.mord)a.mord=false;else a.morg=false}
   const ev=AVE[a.n],gd=a.n-ev,L=avLines(),sz=AVQ[a.n],ok=a.q.filter(x=>x===1).length,ng=a.q.filter(x=>x===2).length;
@@ -2422,7 +2428,7 @@ function dtTick(){const e=$('#dtv');if(!e)return;const l=dtLeft();e.textContent=
 function dtAdj(m){const nd=Math.max(60000,Math.min(30*60000,DT.dur+m*60000)),df=nd-DT.dur;DT.dur=nd;if(DT.run)DT.end+=df;else DT.left=nd;drawONW()}
 function dtToggle(){initAudio();if(DT.run){DT.left=dtLeft();DT.run=false;clearInterval(DT.iv);DT.iv=0}else{if(DT.left<=0)DT.left=DT.dur;DT.end=Date.now()+DT.left;DT.run=true;clearInterval(DT.iv);DT.iv=setInterval(dtTick,200)}drawONW()}
 function dtReset(){dtStop();DT.left=DT.dur;drawONW()}
-function openONW(){openSheet('<div id="onw"></div>',()=>{narStop();dtStop()});$('#sheet').classList.add('tall');drawONW()}
+function openONW(){openSheet('<div id="onw"></div>',()=>{narStop();dtStop()});$('#sheet').classList.add('tall','big');drawONW()}
 function drawONW(){const el=$('#onw');if(!el)return;NAR.draw=drawONW;const keep=$('#sheet').scrollTop,need=ONW.n+3,have=onCnt(),L=onLines().map(l=>typeof l==='string'?l:l.t),ok=have===need;
   el.innerHTML=`<div class="tchd"><h2>늑대인간 사회자</h2><span class="sp"></span><button class="fsx" aria-label="닫기" onclick="closeSheet()">✕</button></div>
   <div class="card avc"><div class="sfq" style="margin-top:0">① 인원</div>
@@ -2496,7 +2502,7 @@ function lxDone(){if(!lxOk())return;const pl=LX.players,inp={};pl.forEach(p=>{co
 function lxUndo(){if(!LX.rounds.length)return;const r=LX.rounds.pop();LX.cur=r.inp||{};lxKeep();drawLX()}
 function lxFine(){const g=S.games.find(x=>(x.name||'').replace(/\s/g,'').includes('렉시오'));fineAsk(g,LX.players,lxTotals(),openLX)}
 function openLX(){LX.players=LX.players.filter(p=>S.members.some(m=>m.id===p));if(LX.players.length<3){LX.players=[];LX.rounds=[];LX.cur={}}
-  openSheet('<div id="lx"></div>');$('#sheet').classList.add('tall');drawLX()}
+  openSheet('<div id="lx"></div>');$('#sheet').classList.add('tall','big');drawLX()}
 function drawLX(){const el=$('#lx');if(!el)return;const keep=$('#sheet').scrollTop;
   if(!LX.players.length){
     el.innerHTML=`<div class="tchd"><h2>렉시오 점수판</h2><span class="sp"></span><button class="fsx" aria-label="닫기" onclick="closeSheet()">✕</button></div>
@@ -2518,7 +2524,7 @@ function drawLX(){const el=$('#lx');if(!el)return;const keep=$('#sheet').scrollT
 
 /* ---------- 시트 / 비밀번호 / 확인 ---------- */
 let onClose=null;
-function openSheet(html,cleanup){if(onClose){const f=onClose;onClose=null;f()}$('#sheet').classList.remove('full','tall');$('#sheet').style.transform='';$('#sheet').style.transition='';$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sw').classList.add('show');hbOpen();$('#sheet').scrollTop=0;onClose=cleanup||null}
+function openSheet(html,cleanup){if(onClose){const f=onClose;onClose=null;f()}$('#sheet').classList.remove('full','tall','big');$('#sheet').style.transform='';$('#sheet').style.transition='';$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sw').classList.add('show');hbOpen();$('#sheet').scrollTop=0;onClose=cleanup||null}
 function closeSheetUI(){$('#sw').classList.remove('show');if(onClose){const f=onClose;onClose=null;f()}}
 function closeSheet(){closeSheetUI();hbClose()}
 /* 모바일 뒤로가기
