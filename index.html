@@ -2479,7 +2479,7 @@ const lxAdj=c=>c.n*Math.pow(2,c.k);
 const lxPts=list=>{const a=list.map(lxAdj),s=a.reduce((x,y)=>x+y,0);return a.map(v=>s-list.length*v)};
 const lxFmt=v=>v>0?'+'+v:String(v);
 function lxTotals(){const t={};LX.players.forEach(p=>t[p]=0);LX.rounds.forEach(r=>LX.players.forEach(p=>{t[p]+=(r.pts[p]||0)}));return t}
-function lxOk(){const l=LX.players.map(p=>lxCur(p));return l.some(c=>c.n===0)&&l.some(c=>c.n>0)}
+function lxOk(){const l=LX.players.map(p=>lxCur(p));return l.filter(c=>c.n===0).length===1}
 function lxN(p,d){const c=lxCur(p);c.n=Math.max(0,Math.min(lxMax(),c.n+d));c.k=Math.min(c.k,c.n,4);lxKeep();drawLX()}
 function lxK(p,d){const c=lxCur(p);c.k=Math.max(0,Math.min(4,c.n,c.k+d));lxKeep();drawLX()}
 function lxPick(id){const i=LXsel.indexOf(id);if(i>=0)LXsel.splice(i,1);else if(LXsel.length<5)LXsel.push(id);else toast('최대 5명이에요');drawLX()}
@@ -2507,7 +2507,7 @@ function drawLX(){const el=$('#lx');if(!el)return;const keep=$('#sheet').scrollT
   <div class="card gsc"><div class="sfq" style="margin-top:0">${LX.rounds.length+1}라운드 결과 · 남은 타일 수</div>
     ${pl.map((p,i)=>{const c=cs[i];return `<div class="lxp"><div class="gsr"><span class="rk"></span>${av(mem(p),1)}<b class="nm">${esc(mem(p).name)}</b><button class="gsb" onclick="lxN('${p}',-1)" aria-label="${esc(mem(p).name)} 타일 줄이기">−</button><b class="sc">${c.n}</b><button class="gsb" onclick="lxN('${p}',1)" aria-label="${esc(mem(p).name)} 타일 늘리기">+</button></div>
       <div class="lxs"><span class="lb">2 타일</span><button class="gsb sm" onclick="lxK('${p}',-1)" aria-label="2 타일 줄이기">−</button><b>${c.k}</b><button class="gsb sm" onclick="lxK('${p}',1)" aria-label="2 타일 늘리기">+</button><span class="lxv">${c.k?`×${Math.pow(2,c.k)} → ${lxAdj(c)}개 · `:''}<b class="${pv[i]<0?'neg':''}">${lxFmt(pv[i])}점</b></span></div></div>`}).join('')}
-    ${ok?'':'<p class="rcap" style="margin:8px 0 0">한 명은 0개(다 털어낸 사람), 나머지는 1개 이상으로 맞춰 주세요</p>'}
+    ${ok?'':'<p class="rcap" style="margin:8px 0 0">0개인 사람은 딱 한 명이어야 해요(먼저 다 털어낸 사람). 나머지는 1개 이상으로 맞춰 주세요</p>'}
     <div class="btns" style="margin-top:10px"><button class="btn pri" ${ok?'':'disabled'} onclick="lxDone()">${LX.rounds.length+1}라운드 점수 기록</button></div></div>
   <div class="btns"><button class="btn danger" onclick="confirmSheet('새 게임을 시작할까요?','점수가 모두 지워져요.','새 게임',lxNew,openLX)">새 게임</button><button class="btn" ${LX.rounds.length?'':'disabled'} onclick="lxFine()">종료 · 벌금 기록</button></div>`;
   $('#sheet').scrollTop=keep}
